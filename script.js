@@ -2407,3 +2407,51 @@ document.addEventListener('DOMContentLoaded', () => {
     clips.forEach(([clip]) => io.observe(clip));
   }
 });
+
+// ===== Movimiento de las secciones nuevas: servicios, consultoría, software, trabajos y redes =====
+// Mismo criterio que #web: cada grupo se prepara oculto cuando asoma y entra escalonado una sola vez. .is-in activa además
+// las animaciones de los dibujos (CSS). Con movimiento reducido no se anima nada.
+window.addEventListener('load', () => {
+  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const EASE = 'cubic-bezier(.22, 1, .36, 1)';
+  // [contenedor, elementos que entran, desde dónde, ms entre uno y otro]
+  const GROUPS = [
+    ['.srv__tabs', '.srv__tab', 'translateY(22px) scale(.96)', 80],
+    ['#servicios .wrap', '.srv__panel.is-active', 'translateY(40px)', 0],
+    ['.cons__panel', '.cons__vision > *', 'translateX(-28px)', 90],
+    ['.cons__steps', 'li', 'translateX(34px)', 170],
+    ['.cons__uses', 'li', 'translateY(26px)', 90],
+    ['.softs__grid', '.soft', 'translateY(48px) scale(.97)', 160],
+    ['.trabs__grid', '.trab', 'translateY(44px) rotate(1.2deg)', 130],
+    ['.redes__track', '.reel', 'translateX(90px)', 110],
+  ];
+  GROUPS.forEach(([box, items, from, gap]) => {
+    const root = document.querySelector(box);
+    if (!root) return;
+    let anims = null;
+    const prime = () => {
+      anims = [...root.querySelectorAll(items)].map((el, i) => el.animate(
+        [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
+        { duration: 750, delay: i * gap, easing: EASE, fill: 'backwards' },
+      ));
+      anims.forEach((a) => a.pause());
+    };
+    const play = () => {
+      if (!anims) prime();
+      anims.forEach((a) => a.play());
+      root.classList.add('is-in');
+      io.disconnect();
+      root.removeEventListener('focusin', play);
+    };
+    const io = new IntersectionObserver((entries) => {
+      const e = entries[entries.length - 1];
+      if (!e.isIntersecting) return;
+      if (!anims) prime();
+      // En celular los grupos son más altos que la pantalla: basta con que asomen 120 px
+      if (e.intersectionRatio >= 0.2 || e.intersectionRect.height >= 120) play();
+    }, { threshold: [0, 0.05, 0.1, 0.2] });
+    io.observe(root);
+    root.addEventListener('focusin', play);   // con el teclado, nada queda oculto
+  });
+});
