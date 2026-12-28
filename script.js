@@ -484,6 +484,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // Los botones de #servicios dejan anotado en el formulario el servicio elegido; se puede quitar
+  let servicio = '';
+  const ctServ = $('#ctServ');
+  const setServicio = (s) => { servicio = s; ctServ.querySelector('b').textContent = s; ctServ.hidden = !s; };
+  $$('[data-servicio]').forEach((a) => a.addEventListener('click', () => setServicio(a.dataset.servicio)));
+  ctServ.querySelector('button').addEventListener('click', () => { setServicio(''); $('#f-acepto').focus(); });
+
   // WhatsApp chileno: "+56 9 XXXX XXXX", "9 XXXX XXXX", con o sin espacios → "+569XXXXXXXX" (vacío si no es válido)
   const normTel = (v) => {
     const d = v.replace(/\D/g, '');
@@ -566,6 +573,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Va también el campo trampa (vacío): el Apps Script lo revisa por su cuenta
     const data = Object.fromEntries(new FormData(leadForm));
+    // El servicio va también junto al nombre del negocio: así llega en el correo y la planilla sin cambiar el Apps Script
+    if (servicio) { data.servicio = servicio; data.empresa = `${data.empresa.slice(0, 60)} (interesa: ${servicio})`; }
     data.telefono = normTel(data.telefono);   // siempre "+569XXXXXXXX", el formato que exige el Apps Script
     data.acepto = leadForm.elements.acepto.checked;   // la casilla trae el valor "sí": llega como true
     // Evidencia del consentimiento: casilla obligatoria (sin ella la validación no deja enviar), casilla de novedades,
@@ -2272,4 +2281,86 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { threshold: [0, 0.15] });
   io.observe(panel);
   root.addEventListener('focusin', play);
+});
+
+// ===== Servicios (#servicios): pestañas con flechas del teclado =====
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.getElementById('servicios');
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('.srv__tab')];
+  const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+  const show = (n, focus) => {
+    tabs.forEach((t, i) => {
+      t.setAttribute('aria-selected', String(i === n));
+      t.tabIndex = i === n ? 0 : -1;
+      panels[i].classList.toggle('is-active', i === n);
+    });
+    const list = tabs[n].parentElement;
+    list.scrollTo({ left: tabs[n].offsetLeft - (list.clientWidth - tabs[n].offsetWidth) / 2 });
+    if (focus) tabs[n].focus({ preventScroll: true });
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(i));
+    t.addEventListener('keydown', (e) => {
+      const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (n === undefined) return;
+      e.preventDefault();
+      show((n + tabs.length) % tabs.length, true);
+    });
+  });
+});
+
+// ===== Redes (#redes): carrusel de reels a partir de reels.js =====
+document.addEventListener('DOMContentLoaded', () => {
+  const root = document.getElementById('redes');
+  const cfg = window.PROPZEN_REDES || {};
+  const reels = (cfg.reels || []).filter((r) => r && r.portada);
+  if (!root || !reels.length) return;
+  const isIg = (u) => /^https:\/\/(www\.)?instagram\.com\//.test(u || '');
+  const el = (tag, cls, props) => Object.assign(document.createElement(tag), { className: cls }, props);
+  const track = root.querySelector('.redes__track');
+
+  reels.forEach((r) => {
+    const titulo = r.titulo || 'Reel de Propzen';
+    const li = el('li', 'reel');
+    const face = el(r.video ? 'button' : (isIg(r.enlace) ? 'a' : 'div'), 'reel__face');
+    if (r.video) { face.type = 'button'; face.setAttribute('aria-label', `Reproducir: ${titulo}`); }
+    else if (isIg(r.enlace)) { face.href = r.enlace; face.target = '_blank'; face.rel = 'noopener'; face.setAttribute('aria-label', `Ver en Instagram: ${titulo}`); }
+    face.append(el('img', 'reel__img', { loading: 'lazy', alt: '', width: 540, height: 960, src: r.portada }));
+    if (r.video || isIg(r.enlace)) face.append(el('span', 'reel__play', { ariaHidden: 'true' }));
+    li.append(face);
+    const cap = el('div', 'reel__cap');
+    cap.append(el('p', 'reel__title', { textContent: titulo }));
+    if (isIg(r.enlace)) cap.append(el('a', 'reel__link', { href: r.enlace, target: '_blank', rel: 'noopener', textContent: 'Ver en Instagram' }));
+    li.append(cap);
+    if (r.video) face.addEventListener('click', () => {
+      root.querySelectorAll('video').forEach((v) => v.pause());
+      const v = el('video', 'reel__img', { src: r.video, poster: r.portada, controls: true, playsInline: true, loop: true });
+      face.replaceWith(v);
+      v.addEventListener('play', () => root.querySelectorAll('video').forEach((o) => { if (o !== v) o.pause(); }));
+      v.focus();
+      v.play().catch(() => {});
+    });
+    track.append(li);
+  });
+
+  const follow = root.querySelector('.redes__follow');
+  if (isIg(cfg.instagram)) { follow.href = cfg.instagram; follow.hidden = false; }
+  const arrows = [...root.querySelectorAll('.redes__arrow')];
+  const sync = () => {
+    const max = track.scrollWidth - track.clientWidth;
+    arrows[0].disabled = track.scrollLeft < 4;
+    arrows[1].disabled = track.scrollLeft > max - 4;
+    arrows.forEach((a) => { a.hidden = max < 4; });
+  };
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  arrows.forEach((a) => a.addEventListener('click', () => {
+    const step = track.firstElementChild.offsetWidth + 20;
+    const n = Math.max(1, Math.floor(track.clientWidth / step));
+    track.scrollBy({ left: Number(a.dataset.dir) * step * n, behavior: smooth ? 'smooth' : 'auto' });
+  }));
+  track.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  root.hidden = false;
+  sync();
 });

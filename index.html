@@ -33,8 +33,9 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
   <link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="textures/hormigon.jpg" as="image">
-  <link rel="stylesheet" href="styles.css?v=20261228">
-  <script src="script.js?v=20261006"></script>
+  <link rel="stylesheet" href="styles.css?v=20261228-2">
+  <script src="reels.js?v=20261228" defer></script>
+  <script src="script.js?v=20261228"></script>
 
   <script type="application/ld+json">
   {
@@ -161,6 +162,7 @@
         <a href="#como-funciona">Cómo funciona</a>
         <a href="#agenda">Agenda</a>
         <a href="#precios">Precios</a>
+        <a href="#servicios">Servicios</a>
         <a href="#preguntas">Preguntas</a>
         <!-- Copia para el menú desplegable (bajo 1024 px); en escritorio el botón vive en su propia columna -->
         <a href="#contacto" class="btn btn--sign btn--small nav__menu-cta">Solicitar demo</a>
@@ -1175,6 +1177,93 @@
       <p class="sr-only" id="prFace" aria-live="polite"></p>
     </section>
 
+    <!-- SERVICIOS: cinco servicios, uno por ficha. Sin JS se ven todos, uno bajo otro. Los botones llevan el servicio elegido al formulario (data-servicio). -->
+    <section id="servicios" class="section srv" aria-labelledby="srv-title">
+      <div class="wrap">
+        <div class="section__intro">
+          <h2 id="srv-title">Más que un asistente: hacemos crecer tu negocio</h2>
+          <p>Elige un servicio y mira qué incluye.</p>
+        </div>
+        <div class="srv__tabs" role="tablist" aria-label="Servicios de Propzen">
+          <button type="button" class="srv__tab srv--agua" role="tab" id="srv-tab-software" aria-controls="servicio-software" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16"/></svg><span>Software</span></button>
+          <button type="button" class="srv__tab srv--terra" role="tab" id="srv-tab-campanas" aria-controls="servicio-campanas" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4a1 1 0 0 0 1 1h3l9 4V5L8 9H5a1 1 0 0 0-1 1Z"/><path d="M20 9.5a4 4 0 0 1 0 5"/></svg><span>Campañas</span></button>
+          <button type="button" class="srv__tab srv--marmol" role="tab" id="srv-tab-web" aria-controls="servicio-web" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18M7 14h6"/></svg><span>Páginas web</span></button>
+          <button type="button" class="srv__tab srv--lila" role="tab" id="srv-tab-ia" aria-controls="servicio-ia" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.8 5 3 7.200 8 8-5 .8-7.200 3-8 8-.8-5-3-7.200-8-8 5-.8 7.200-3 8-8Z"/><path d="M19 17v4M17 19h4"/></svg><span>Consultoría IA</span></button>
+          <button type="button" class="srv__tab srv--sol" role="tab" id="srv-tab-marketing" aria-controls="servicio-marketing" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15" rx="2"/><path d="M3.500 10h17M8 3v4M16 3v4M8 14h3M14 14h2"/></svg><span>Marketing</span></button>
+        </div>
+        <article class="srv__panel srv--agua is-active" id="servicio-software" role="tabpanel" aria-labelledby="srv-tab-software">
+          <div class="srv__text">
+            <h3>Software a medida</h3>
+            <p class="srv__lead">Creamos la herramienta que tu negocio necesita, sin adaptarte a un sistema hecho para otros.</p>
+            <ul class="srv__list">
+              <li>Paneles, plataformas y sistemas internos</li>
+              <li>Conexión con las herramientas que ya usas</li>
+              <li>Automatización de tareas repetitivas</li>
+              <li>Diseño claro, en computador y celular</li>
+            </ul>
+            <div class="srv__cta"><a href="#contacto" class="btn btn--sign" data-servicio="Software a medida">Conversemos sobre tu software</a></div>
+          </div>
+          <div class="srv__art" aria-hidden="true"><svg viewBox="0 0 400 320"><rect x="40" y="50" width="320" height="220" rx="14" fill="#FBF8F2"/><rect x="40" y="50" width="320" height="34" rx="14" fill="#2B241F"/><rect x="40" y="70" width="320" height="14" fill="#2B241F"/><circle cx="60" cy="67" r="5" fill="#F25C2A"/><circle cx="78" cy="67" r="5" fill="#FFC400"/><circle cx="96" cy="67" r="5" fill="#0FA36B"/><rect x="60" y="106" width="60" height="10" rx="5.0" fill="#D3C5AE"/><rect x="60" y="132" width="48" height="10" rx="5.0" fill="#D3C5AE"/><rect x="60" y="158" width="66" height="10" rx="5.0" fill="#D3C5AE"/><rect x="60" y="184" width="52" height="10" rx="5.0" fill="#D3C5AE"/><rect x="150" y="104" width="58" height="48" rx="10" fill="#BFEAF0"/><rect x="218" y="104" width="58" height="48" rx="10" fill="#FFE48A"/><rect x="286" y="104" width="58" height="48" rx="10" fill="#BFE6D3"/><rect x="150" y="172" width="190" height="10" rx="5.0" fill="#D3C5AE"/><rect x="150" y="194" width="150" height="10" rx="5.0" fill="#D3C5AE"/><rect x="150" y="216" width="172" height="10" rx="5.0" fill="#D3C5AE"/><rect x="150" y="236" width="84" height="20" rx="10" fill="#FFC400"/></svg></div>
+        </article>
+        <article class="srv__panel srv--terra" id="servicio-campanas" role="tabpanel" aria-labelledby="srv-tab-campanas">
+          <div class="srv__text">
+            <h3>Creación de campañas</h3>
+            <p class="srv__lead">Armamos campañas para que te encuentre la gente correcta y te escriba, no solo te mire.</p>
+            <ul class="srv__list">
+              <li>Definición de público, oferta y mensaje</li>
+              <li>Diseño de anuncios y piezas gráficas</li>
+              <li>Publicación y ajustes en redes sociales</li>
+              <li>Reporte simple de lo que funcionó</li>
+            </ul>
+            <div class="srv__cta"><a href="#contacto" class="btn btn--sign" data-servicio="Creación de campañas">Planifiquemos tu campaña</a></div>
+          </div>
+          <div class="srv__art" aria-hidden="true"><svg viewBox="0 0 400 320"><rect x="66" y="34" width="168" height="250" rx="14" fill="#FBF8F2"/><rect x="82" y="50" width="136" height="120" rx="10" fill="#FFD9CB"/><path d="M106 148v-34l44-32 44 32v34z" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M138 148v-22h24v22" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="82" y="184" width="120" height="10" rx="5.0" fill="#D3C5AE"/><rect x="82" y="204" width="88" height="10" rx="5.0" fill="#D3C5AE"/><rect x="82" y="232" width="136" height="32" rx="16" fill="#FFC400"/><rect x="256" y="92" width="104" height="132" rx="14" fill="#FBF8F2"/><path d="M276 198v-28M308 198v-52M340 198v-76" fill="none" stroke="#F25C2A" stroke-width="16" stroke-linecap="round"/></svg></div>
+        </article>
+        <article class="srv__panel srv--marmol" id="servicio-web" role="tabpanel" aria-labelledby="srv-tab-web">
+          <div class="srv__text">
+            <h3>Creación de páginas web</h3>
+            <p class="srv__lead">Diseñamos una web con tu marca, rápida y pensada para que cada visita termine en un contacto.</p>
+            <ul class="srv__list">
+              <li>Diseño propio, adaptado a celular</li>
+              <li>Textos y estructura para vender</li>
+              <li>Formulario y botón de WhatsApp</li>
+              <li>Preparada para aparecer en Google</li>
+            </ul>
+            <div class="srv__cta"><a href="#contacto" class="btn btn--sign" data-servicio="Creación de páginas web">Quiero mi página web</a><a href="#web" class="btn btn--line">Ver precios</a></div>
+          </div>
+          <div class="srv__art" aria-hidden="true"><svg viewBox="0 0 400 320"><rect x="36" y="56" width="270" height="196" rx="14" fill="#FBF8F2"/><rect x="54" y="72" width="60" height="10" rx="5.0" fill="#2B241F"/><rect x="196" y="72" width="34" height="10" rx="5.0" fill="#D3C5AE"/><rect x="242" y="66" width="48" height="20" rx="10" fill="#FFC400"/><rect x="54" y="100" width="234" height="72" rx="10" fill="#CDEBDD"/><rect x="70" y="120" width="110" height="12" rx="6.0" fill="#2B241F"/><rect x="70" y="142" width="80" height="10" rx="5.0" fill="#7DBF9F"/><rect x="54" y="184" width="72" height="52" rx="8" fill="#EEE6D8"/><rect x="134" y="184" width="72" height="52" rx="8" fill="#EEE6D8"/><rect x="214" y="184" width="72" height="52" rx="8" fill="#EEE6D8"/><rect x="276" y="120" width="90" height="164" rx="18" fill="#2B241F"/><rect x="284" y="130" width="74" height="144" rx="12" fill="#FBF8F2"/><rect x="292" y="142" width="58" height="44" rx="8" fill="#CDEBDD"/><rect x="292" y="198" width="50" height="10" rx="5.0" fill="#D3C5AE"/><rect x="292" y="214" width="36" height="10" rx="5.0" fill="#D3C5AE"/><rect x="292" y="240" width="58" height="18" rx="9" fill="#FFC400"/></svg></div>
+        </article>
+        <article class="srv__panel srv--lila" id="servicio-ia" role="tabpanel" aria-labelledby="srv-tab-ia">
+          <div class="srv__text">
+            <h3>Consultoría en inteligencia artificial</h3>
+            <p class="srv__lead">Revisamos cómo trabaja tu negocio y te decimos dónde la IA te ayuda de verdad y dónde no.</p>
+            <ul class="srv__list">
+              <li>Diagnóstico de tus procesos</li>
+              <li>Plan de trabajo por prioridad</li>
+              <li>Implementación junto a tu equipo</li>
+              <li>Capacitación para que la usen a diario</li>
+            </ul>
+            <div class="srv__cta"><a href="#contacto" class="btn btn--sign" data-servicio="Consultoría en inteligencia artificial">Agendar una consultoría</a></div>
+          </div>
+          <div class="srv__art" aria-hidden="true"><svg viewBox="0 0 400 320"><path d="M200 160 96 88M200 160 304 88M200 160 96 238M200 160 304 238" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 12"/><rect x="150" y="110" width="100" height="100" rx="26" fill="#2B241F"/><path d="M200 130c4 20 10 26 30 30-20 4-26 10-30 30-4-20-10-26-30-30 20-4 26-10 30-30z" fill="#FFC400"/><rect x="54" y="56" width="84" height="60" rx="14" fill="#FBF8F2"/><rect x="262" y="56" width="84" height="60" rx="14" fill="#FBF8F2"/><rect x="54" y="208" width="84" height="60" rx="14" fill="#FBF8F2"/><rect x="262" y="208" width="84" height="60" rx="14" fill="#FBF8F2"/><path d="M76 78h40M76 94h26" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M284 98v-10M304 98V74M324 98V84" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="230" r="8" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 256c3-9 29-9 32 0" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="m288 238 11 11 22-22" fill="none" stroke="#2B241F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </article>
+        <article class="srv__panel srv--sol" id="servicio-marketing" role="tabpanel" aria-labelledby="srv-tab-marketing">
+          <div class="srv__text">
+            <h3>Manejo de marketing</h3>
+            <p class="srv__lead">Nos hacemos cargo de tus redes y tu contenido para que tu marca esté activa todas las semanas.</p>
+            <ul class="srv__list">
+              <li>Calendario de contenido mensual</li>
+              <li>Diseño de publicaciones, historias y reels</li>
+              <li>Administración de tus redes sociales</li>
+              <li>Revisión mensual de resultados</li>
+            </ul>
+            <div class="srv__cta"><a href="#contacto" class="btn btn--sign" data-servicio="Manejo de marketing">Hablemos de tu marketing</a></div>
+          </div>
+          <div class="srv__art" aria-hidden="true"><svg viewBox="0 0 400 320"><rect x="48" y="44" width="304" height="232" rx="14" fill="#FBF8F2"/><rect x="68" y="64" width="90" height="12" rx="6.0" fill="#2B241F"/><rect x="68" y="94" width="46" height="46" rx="10" fill="#FFC400"/><rect x="122" y="94" width="46" height="46" rx="10" fill="#EEE6D8"/><rect x="176" y="94" width="46" height="46" rx="10" fill="#0FA36B"/><rect x="230" y="94" width="46" height="46" rx="10" fill="#00B4C6"/><rect x="284" y="94" width="46" height="46" rx="10" fill="#EEE6D8"/><rect x="68" y="150" width="46" height="46" rx="10" fill="#00B4C6"/><rect x="122" y="150" width="46" height="46" rx="10" fill="#FFC400"/><rect x="176" y="150" width="46" height="46" rx="10" fill="#EEE6D8"/><rect x="230" y="150" width="46" height="46" rx="10" fill="#0FA36B"/><rect x="284" y="150" width="46" height="46" rx="10" fill="#00B4C6"/><rect x="68" y="206" width="46" height="46" rx="10" fill="#EEE6D8"/><rect x="122" y="206" width="46" height="46" rx="10" fill="#00B4C6"/><rect x="176" y="206" width="46" height="46" rx="10" fill="#FFC400"/><rect x="230" y="206" width="46" height="46" rx="10" fill="#EEE6D8"/><rect x="284" y="206" width="46" height="46" rx="10" fill="#0FA36B"/><path d="M84 110l16 7-16 7z" fill="#2B241F"/></svg></div>
+        </article>
+      </div>
+    </section>
+
     <!-- PROPZEN STUDIO: páginas web para corredoras, un servicio adicional a cualquier plan.
          Sección propia (no va dentro del carrusel de #precios), sobre el mismo hormigón; el padding inferior de #precios la separa de los complementos.
          Los precios salen del objeto WEB en script.js. -->
@@ -1281,6 +1370,25 @@
         </div>
       </div>
       <p class="sr-only" id="webLive" aria-live="polite"></p>
+    </section>
+
+    <!-- REDES: carrusel de reels. La lista se edita en reels.js; mientras esté vacía, la sección no se muestra.
+         Las portadas y los videos son archivos del propio sitio: no se carga nada de Instagram (ni sus cookies) al visitar la página. -->
+    <section id="redes" class="section redes" aria-labelledby="redes-title" hidden>
+      <div class="wrap">
+        <div class="redes__top">
+          <div class="section__intro">
+            <h2 id="redes-title">Míranos en acción</h2>
+            <p>Lo que hacemos, contado en reels cortos.</p>
+          </div>
+          <div class="redes__nav">
+            <a class="btn btn--line btn--small redes__follow" target="_blank" rel="noopener" hidden>Seguir en Instagram</a>
+            <button type="button" class="redes__arrow" data-dir="-1" aria-label="Reels anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="redes__arrow" data-dir="1" aria-label="Reels siguientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          </div>
+        </div>
+        <ul class="redes__track" tabindex="0" aria-label="Reels de Propzen"></ul>
+      </div>
     </section>
 
     <!-- FAQ -->
@@ -1403,6 +1511,9 @@
                 </div>
               </fieldset>
 
+              <!-- Servicio elegido en #servicios: aparece solo si la persona llegó desde uno de esos botones -->
+              <p class="ct-serv" id="ctServ" hidden><span>Te interesa: <b></b></span><button type="button">Quitar</button></p>
+
               <!-- Consentimiento para el contacto (obligatorio, nunca premarcado). Los enlaces abren la política en otra
                    pestaña para no perder lo escrito en el formulario -->
               <div class="ct-consent">
@@ -1451,6 +1562,7 @@
       <nav aria-label="Pie de página">
         <a href="#como-funciona">Cómo funciona</a>
         <a href="#precios">Precios</a>
+        <a href="#servicios">Servicios</a>
         <a href="#preguntas">Preguntas</a>
         <a href="#contacto">Contacto</a>
       </nav>
