@@ -61,8 +61,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (Math.abs(change) < 1) return;
     if (reducedMotion) { isWindow ? window.scrollTo(0, to) : (el.scrollTop = to); return; }
     const start = performance.now();
+    // Si la persona usa la rueda, el dedo o el teclado, o parte otro desplazamiento, este se suelta: antes ambos peleaban y el scroll se pegaba
+    let stop = false;
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    const release = () => { stop = true; events.forEach((n) => window.removeEventListener(n, release)); };
+    events.forEach((n) => window.addEventListener(n, release, { passive: true }));
+    if (isWindow) { if (animateScroll.release) animateScroll.release(); animateScroll.release = release; }
     const step = (now) => {
+      if (stop) return;
       const p = Math.min((now - start) / duration, 1);
+      if (p === 1) release();
       const y = from + change * ease(p);
       isWindow ? window.scrollTo(0, y) : (el.scrollTop = y);
       if (p < 1) requestAnimationFrame(step);
@@ -148,7 +156,7 @@ document.addEventListener('DOMContentLoaded', () => {
         entry.target.classList.add('is-visible');
         io.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px 8% 0px' });
     revealEls.forEach((el) => io.observe(el));
   } else {
     revealEls.forEach((el) => el.classList.add('is-visible'));
@@ -2334,81 +2342,153 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// ===== Redes (#redes): carrusel de reels a partir de reels.js =====
+// ===== Redes (#redes): cinta de reels que avanza sin fin, a partir de reels.js =====
+// La cinta lleva la lista repetida y avanza exactamente una lista por vuelta, así no se nota el empalme. La mueve una sola
+// animación de transform (no usa el hilo principal). Se detiene con el mouse encima, con el teclado, al arrastrar, con el
+// botón Pausar y cuando la sección no está a la vista.
 document.addEventListener('DOMContentLoaded', () => {
   const root = document.getElementById('redes');
   const cfg = window.PROPZEN_REDES || {};
   const reels = (cfg.reels || []).filter((r) => r && r.portada);
   if (!root || !reels.length) return;
+  const SPEED = 42;   // px por segundo
   const isIg = (u) => /^https:\/\/(www\.)?instagram\.com\//.test(u || '');
   const el = (tag, cls, props) => Object.assign(document.createElement(tag), { className: cls }, props);
+  const view = root.querySelector('.redes__view');
   const track = root.querySelector('.redes__track');
-  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const clips = [];
+  const pauseBtn = root.querySelector('.redes__pause');
+  const arrows = [...root.querySelectorAll('.redes__arrow')];
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
 
-  reels.forEach((r) => {
+  const card = (r) => {
     const titulo = r.titulo || 'Reel de Propzen';
     const li = el('li', 'reel');
-    const face = el(r.video ? 'button' : (isIg(r.enlace) ? 'a' : 'div'), 'reel__face');
-    if (r.video) { face.type = 'button'; face.setAttribute('aria-label', `Reproducir: ${titulo}`); }
-    else if (isIg(r.enlace)) { face.href = r.enlace; face.target = '_blank'; face.rel = 'noopener'; face.setAttribute('aria-label', `Ver en Instagram: ${titulo}`); }
-    face.append(el('img', 'reel__img', { loading: 'lazy', alt: '', width: 540, height: 960, src: r.portada }));
-    if (r.fragmento && smooth) {
-      const clip = el('video', 'reel__img reel__clip', { muted: true, playsInline: true, preload: 'none', src: r.fragmento, tabIndex: -1, ariaHidden: 'true' });
-      clip.addEventListener('playing', () => clip.classList.add('is-on'));
-      clip.addEventListener('ended', () => clip.classList.remove('is-on'));
-      const play = () => { if (clip.paused) { clip.currentTime = 0; clip.play().catch(() => {}); } };
-      face.append(clip);
-      face.addEventListener('mouseenter', play);
-      face.addEventListener('focus', play);
-      clips.push([clip, play]);
-    }
-    if (r.video || isIg(r.enlace)) face.append(el('span', 'reel__play', { ariaHidden: 'true' }));
-    li.append(face);
-    const cap = el('div', 'reel__cap');
-    cap.append(el('p', 'reel__title', { textContent: titulo }));
-    if (isIg(r.enlace)) cap.append(el('a', 'reel__link', { href: r.enlace, target: '_blank', rel: 'noopener', textContent: 'Ver en Instagram' }));
-    li.append(cap);
-    if (r.video) face.addEventListener('click', () => {
-      root.querySelectorAll('video').forEach((v) => v.pause());
-      const v = el('video', 'reel__img', { src: r.video, poster: r.portada, controls: true, playsInline: true, loop: true });
-      face.replaceWith(v);
-      v.addEventListener('play', () => root.querySelectorAll('video').forEach((o) => { if (o !== v) o.pause(); }));
-      v.focus();
-      v.play().catch(() => {});
-    });
-    track.append(li);
-  });
-
+    const link = el(isIg(r.enlace) ? 'a' : 'div', 'reel__face');
+    if (isIg(r.enlace)) Object.assign(link, { href: r.enlace, target: '_blank', rel: 'noopener', draggable: false });
+    link.append(
+      el('img', 'reel__img', { alt: titulo, width: 486, height: 864, decoding: 'async', draggable: false, src: r.portada }),
+      el('span', 'reel__play', { ariaHidden: 'true' }),
+    );
+    if (isIg(r.enlace)) link.append(el('span', 'sr-only', { textContent: ' (se abre en Instagram)' }));
+    li.append(link);
+    return li;
+  };
+  reels.forEach((r) => track.append(card(r)));
   const follow = root.querySelector('.redes__follow');
   if (isIg(cfg.instagram)) { follow.href = cfg.instagram; follow.hidden = false; }
-  const arrows = [...root.querySelectorAll('.redes__arrow')];
-  const sync = () => {
-    const max = track.scrollWidth - track.clientWidth;
-    arrows[0].disabled = track.scrollLeft < 4;
-    arrows[1].disabled = track.scrollLeft > max - 4;
-    arrows.forEach((a) => { a.hidden = max < 4; });
-  };
-  arrows.forEach((a) => a.addEventListener('click', () => {
-    const step = track.firstElementChild.offsetWidth + 20;
-    const n = Math.max(1, Math.floor(track.clientWidth / step));
-    track.scrollBy({ left: Number(a.dataset.dir) * step * n, behavior: smooth ? 'smooth' : 'auto' });
-  }));
-  track.addEventListener('scroll', sync, { passive: true });
-  window.addEventListener('resize', sync);
   root.hidden = false;
-  sync();
 
-  // Cada fragmento se ve una vez al entrar en pantalla (y de nuevo al pasar el mouse); fuera de ella se detiene
-  if (clips.length && 'IntersectionObserver' in window) {
-    const seen = new Set();
-    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      const [clip, play] = clips.find(([c]) => c === e.target);
-      if (e.intersectionRatio < 0.6) { clip.pause(); clip.classList.remove('is-on'); return; }
-      if (!seen.has(clip)) { seen.add(clip); play(); }
-    }), { threshold: [0, 0.6] });
-    clips.forEach(([clip]) => io.observe(clip));
+  if (still) {   // con movimiento reducido: lista quieta que se desliza a mano
+    view.classList.add('is-still');
+    pauseBtn.hidden = true;
+    arrows.forEach((a) => a.addEventListener('click', () => { view.scrollLeft += Number(a.dataset.dir) * (track.firstElementChild.offsetWidth + 20); }));
+    return;
   }
+
+  const originals = [...track.children];
+  let anim = null;
+  let loop = 0;        // ancho de una lista, en px
+  let nudging = 0;
+  const hold = new Set();   // motivos para estar detenida
+  const sync = () => { if (anim && !nudging) { if (hold.size) anim.pause(); else anim.play(); } };
+  const setHold = (why, on) => { if (on) hold.add(why); else hold.delete(why); sync(); };
+  const wrap = (ms) => { const d = (loop / SPEED) * 1000; return ((ms % d) + d) % d; };
+
+  const build = () => {
+    const step = originals[0].offsetWidth + 20;
+    const next = step * originals.length;
+    if (!step || Math.abs(next - loop) < 1) return;
+    const at = anim && loop ? Number(anim.currentTime) / ((loop / SPEED) * 1000) : 0;
+    loop = next;
+    const copies = Math.ceil(view.clientWidth / loop);
+    track.querySelectorAll('[aria-hidden="true"].reel').forEach((c) => c.remove());
+    for (let i = 0; i < copies; i++) originals.forEach((o) => {
+      const c = o.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+      track.append(c);
+    });
+    if (anim) anim.cancel();
+    anim = track.animate([{ transform: 'translate3d(0, 0, 0)' }, { transform: `translate3d(${-loop}px, 0, 0)` }], { duration: (loop / SPEED) * 1000, iterations: Infinity });
+    anim.currentTime = wrap(at * (loop / SPEED) * 1000);
+    sync();
+  };
+  build();
+  if ('ResizeObserver' in window) new ResizeObserver(build).observe(view);
+
+  view.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') setHold('mouse', true); });
+  view.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') setHold('mouse', false); });
+  document.addEventListener('visibilitychange', () => setHold('pestaña', document.hidden));
+  if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => setHold('fuera', !e.isIntersecting), { rootMargin: '100px 0px' }).observe(view);
+
+  pauseBtn.addEventListener('click', () => {
+    const on = pauseBtn.getAttribute('aria-pressed') !== 'true';
+    pauseBtn.setAttribute('aria-pressed', String(on));
+    pauseBtn.querySelector('span').textContent = on ? 'Reanudar' : 'Pausar';
+    setHold('botón', on);
+  });
+
+  // Con el teclado: se detiene y la tarjeta enfocada queda a la vista
+  view.addEventListener('focusin', (e) => {
+    if (!e.target.matches(':focus-visible')) return;
+    setHold('foco', true);
+    view.scrollLeft = 0;
+    const i = originals.indexOf(e.target.closest('.reel'));
+    if (i >= 0) anim.currentTime = wrap(((i * loop) / originals.length / SPEED) * 1000 + 1);
+  });
+  view.addEventListener('focusout', () => setHold('foco', false));
+  view.addEventListener('scroll', () => { view.scrollLeft = 0; });
+
+  // Flechas: avanzan una tarjeta con suavidad y la cinta sigue desde ahí
+  arrows.forEach((a) => a.addEventListener('click', () => {
+    const from = Number(anim.currentTime);
+    const delta = Number(a.dataset.dir) * (loop / originals.length / SPEED) * 1000;
+    const id = ++nudging;
+    const t0 = performance.now();
+    anim.pause();
+    const move = (t) => {
+      if (id !== nudging) return;
+      const p = Math.min(1, Math.max(0, (t - t0) / 420));
+      anim.currentTime = wrap(from + delta * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(move); else { nudging = 0; sync(); }
+    };
+    requestAnimationFrame(move);
+  }));
+
+  // Arrastrar con el dedo o el mouse
+  let drag = null;
+  let moved = false;
+  view.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
+    nudging = 0;
+    moved = false;
+    drag = { id: e.pointerId, x: e.clientX, at: Number(anim.currentTime) };
+    setHold('arrastre', true);
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 6) moved = true;
+    if (moved) anim.currentTime = wrap(drag.at - (dx / SPEED) * 1000);
+  }, { passive: true });
+  const drop = (e) => { if (drag && e.pointerId === drag.id) { drag = null; setHold('arrastre', false); } };
+  window.addEventListener('pointerup', drop);
+  window.addEventListener('pointercancel', drop);
+  view.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+});
+
+// ===== Precarga: cuando la página ya cargó y está libre, trae y prepara las imágenes que vienen más abajo =====
+window.addEventListener('load', () => {
+  if (navigator.connection && navigator.connection.saveData) return;
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+  const imgs = [...document.querySelectorAll('img[loading="lazy"]')];
+  const next = () => {
+    const img = imgs.shift();
+    if (!img) return;
+    img.loading = 'eager';
+    (img.decode ? img.decode() : Promise.resolve()).catch(() => {}).then(() => idle(next));
+  };
+  idle(next);
 });
 
 // ===== Movimiento de las secciones nuevas: servicios, consultoría, software, trabajos y redes =====
@@ -2425,10 +2505,21 @@ document.addEventListener('DOMContentLoaded', () => {
     ['.cons__uses', 'li', '0, 24px', 80, false],
     ['.softs__grid', '.soft', '0, 36px', 130, false],
     ['.trabs__grid', '.trab', '0, 36px', 110, false],
-    ['.redes__track', '.reel', '60px, 0', 90, true],
+    ['#redes', '.redes__view', '0, 30px', 0, false],
   ];
+  // Velocidad del scroll (px por ms): si va rápido, lo que aparece se muestra al tiro, sin dejar espacios vacíos
+  let speed = 0;
+  let lastY = window.scrollY;
+  let lastT = performance.now();
+  window.addEventListener('scroll', () => {
+    const t = performance.now();
+    if (t - lastT < 8) return;
+    speed = t - lastT > 200 ? 0 : Math.abs(window.scrollY - lastY) / (t - lastT);
+    lastY = window.scrollY; lastT = t;
+  }, { passive: true });
   const enter = (el, delay) => {
     if (!el.classList.contains('ent') || el.classList.contains('ent-in')) return;
+    if (speed > 2.2 && performance.now() - lastT < 200) { el.classList.remove('ent'); el.classList.add('is-in'); el.style.removeProperty('--ent'); return; }
     el.style.transitionDelay = `${delay}ms`;
     el.classList.add('ent-in', 'is-in');
     setTimeout(() => { el.classList.remove('ent', 'ent-in'); el.style.transitionDelay = ''; el.style.removeProperty('--ent'); }, delay + 750);
@@ -2444,7 +2535,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const list = together ? els : now;
       list.forEach((el, k) => { enter(el, Math.min(k, 5) * gap); if (!together) io.unobserve(el); });
       if (together) io.disconnect();
-    }, { rootMargin: '0px 0px -6% 0px' });
+    }, { rootMargin: '0px 0px 4% 0px' });
     (together ? [root] : els).forEach((el) => io.observe(el));
     root.addEventListener('focusin', () => els.forEach((el) => enter(el, 0)));   // con el teclado, nada queda oculto
   });
