@@ -2116,3 +2116,23 @@ a.ch[href]:hover, a.ch[href]:focus-visible { transform: translateY(-2px); border
   .nav__sub { display: grid; padding-left: 16px; }
   .nav__menu .nav__sub a:not(.btn) { display: flex; align-items: center; gap: 12px; }
 }
+
+/* ===== Software creado (#software): una tarjeta por programa ===== */
+.srv { padding-bottom: 28px; }
+.softs { padding-top: 40px; }
+.softs__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 0; padding: 0; list-style: none; }
+.soft { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--linea); border-radius: 28px; background: var(--papel); box-shadow: 0 34px 64px -40px rgba(43, 36, 31, .5); }
+.soft__art { padding: 24px 28px; background: linear-gradient(rgba(255, 255, 255, .06), rgba(43, 36, 31, .1)), var(--m); }
+.soft__art svg { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 20px rgba(43, 36, 31, .26)); }
+.soft__body { display: flex; flex: 1; flex-direction: column; align-items: flex-start; padding: 32px; }
+.soft__body h3 { font-size: clamp(1.45rem, 2.2vw, 1.8rem); font-stretch: 112%; font-weight: 800; line-height: 1.1; }
+.soft__tag { margin: 0 0 14px; padding: 4px 12px; border-radius: 999px; background: var(--yeso); color: var(--texto-2); font-size: .85rem; font-weight: 700; }
+.soft .srv__list { width: 100%; }
+.soft .btn { margin-top: auto; }
+.nav__sub .nav__sub-last { --m: var(--pizarra); }
+@media (max-width: 1023px) { .softs__grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  .soft__art { padding: 16px; }
+  .soft__body { padding: 28px 20px; }
+  .soft .btn { width: 100%; }
+}
