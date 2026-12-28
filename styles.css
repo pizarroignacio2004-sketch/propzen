@@ -2286,3 +2286,10 @@ a.ch[href]:hover, a.ch[href]:focus-visible { transform: translateY(-2px); border
 @keyframes abanico { from { opacity: 0; transform: rotate(0) translateY(40px); } }
 @keyframes leer { 0%, 100% { translate: 0 0; } 25% { translate: 0 -24px; } 75% { translate: 0 24px; } }
 @keyframes luz { 0%, 100% { opacity: .55; } 50% { opacity: .85; } }
+
+.pr__rubro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin: 8px 0 20px; padding: 16px 22px; border: 1px solid var(--linea); border-radius: 16px; background: var(--papel); color: var(--texto-2); font-weight: 500; }
+.pr__rubro span { flex: 1 1 320px; }
+.pr__rubro strong { color: var(--pizarra); }
+.hero-video__tag { position: absolute; top: 14px; left: 14px; z-index: 1; margin: 0; padding: 7px 14px; border-radius: 999px; background: #FFC400; color: var(--pizarra); font-size: .88rem; font-weight: 700; }
+.hero-video.is-fs .hero-video__tag { display: none; }
+@media (max-width: 767px) { .hero-video__tag { top: 8px; left: 8px; padding: 4px 10px; font-size: .75rem; } }

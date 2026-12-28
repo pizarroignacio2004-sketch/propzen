@@ -111,8 +111,19 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tab) tab.click();
     const target = tab ? tab.parentElement : dest;
     const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - (tab ? 20 : 0));
+    let moved = false;
+    const mark = () => { moved = true; };
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+    events.forEach((n) => window.addEventListener(n, mark, { passive: true }));
     animateScroll(window, y, 700, sectionEase);
     setTimeout(() => arrive(target), reducedMotion ? 0 : 700);
+    // Si algo cambió de alto en el camino, corrige la llegada (salvo que la persona ya esté moviendo la página)
+    const mine = animateScroll.release;
+    setTimeout(() => {
+      const off = target.getBoundingClientRect().top - nav.offsetHeight - (tab ? 20 : 0);
+      if (!moved && mine === animateScroll.release && Math.abs(off) > 6) animateScroll(window, Math.max(0, window.scrollY + off), 250, sectionEase);
+      events.forEach((n) => window.removeEventListener(n, mark));
+    }, 760);
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
     target.focus({ preventScroll: true });
   };
@@ -209,16 +220,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const DAYS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
   const HOURS = ['09:30', '11:00', '12:30', '15:00', '16:30', '17:30', '19:00'];
   const TYPES = {
-    alta: { label: 'Visita de alta prioridad', rank: 0, icon: '<path d="M3 12l7-6 7 6v8H3z"/><path d="M18.5 2.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>' },
-    gas: { label: 'Problema de gas', rank: 1, icon: '<path d="M12 3c.5 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2 1-3.4 2.2-4.4.2 1.7 1 2.7 2.3 3.1C12 9 11 6 12 3z"/>' },
-    agua: { label: 'Problema de agua', rank: 2, icon: '<path d="M12 3c3.4 4.2 6 7.4 6 10.6a6 6 0 0 1-12 0C6 10.4 8.6 7.2 12 3z"/>' },
-    luz: { label: 'Problema de luz', rank: 3, icon: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>' },
-    visita: { label: 'Visita de cliente potencial', rank: 4, icon: '<path d="M4 11l8-6.5 8 6.5v9H4z"/><path d="M10 20v-5h4v5"/>' },
-    desgaste: { label: 'Desgaste o mantención', rank: 5, icon: '<path d="M15.5 4a4.5 4.5 0 0 0-4.2 6.1L4 17.4V20h2.6l7.3-7.3A4.5 4.5 0 0 0 20 8.5l-2.7.9-2.2-2.2.9-2.7z"/>' },
+    alta: { label: 'Cita de alta prioridad', rank: 0, icon: '<path d="M3 12l7-6 7 6v8H3z"/><path d="M18.5 2.5l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/>' },
+    gas: { label: 'Reclamo urgente', rank: 1, icon: '<path d="M12 3c.5 3 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2 1-3.4 2.2-4.4.2 1.7 1 2.7 2.3 3.1C12 9 11 6 12 3z"/>' },
+    agua: { label: 'Consulta de soporte', rank: 2, icon: '<path d="M12 3c3.4 4.2 6 7.4 6 10.6a6 6 0 0 1-12 0C6 10.4 8.6 7.2 12 3z"/>' },
+    luz: { label: 'Cambio o devolución', rank: 3, icon: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>' },
+    visita: { label: 'Cliente potencial', rank: 4, icon: '<path d="M4 11l8-6.5 8 6.5v9H4z"/><path d="M10 20v-5h4v5"/>' },
+    desgaste: { label: 'Mantención', rank: 5, icon: '<path d="M15.5 4a4.5 4.5 0 0 0-4.2 6.1L4 17.4V20h2.6l7.3-7.3A4.5 4.5 0 0 0 20 8.5l-2.7.9-2.2-2.2.9-2.7z"/>' },
     manual: { label: 'Agendada a mano', rank: 9, icon: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>' },
   };
   const PEOPLE = ['Lucía Gómez', 'Mariano Ruiz', 'Ana Castro', 'Javier Herrera', 'Paula Molina', 'Sergio Ortiz', 'Rocío Navarro', 'Valeria Paz', 'Damián Rey', 'Natalia Luna', 'Federico Vega', 'Elena Soto', 'Gonzalo Ibáñez', 'Teresa Rocha', 'Camila Pérez', 'Felipe Araya', 'Josefa Muñoz', 'Matías Silva'];
-  const PLACES = ['Depa Ñuñoa', 'Casa La Florida', 'Depa Providencia', 'Depa Santiago Centro', 'Casa Maipú', 'Depa Las Condes', 'Casa Peñalolén', 'Depa San Miguel'];
+  const PLACES = ['Evaluación dental', 'Corte y color', 'Revisión de auto', 'Reunión de asesoría', 'Visita a propiedad', 'Clase de prueba', 'Cotización en terreno', 'Control veterinario'];
   const BROKERS = ['Laura', 'Diego', 'Sofía', 'Tomás'];
   const MANUAL = [[0, 2], [2, 5], [3, 0], [5, 1]];   // [día, fila]: Lun 12:30, Mié 17:30, Jue 09:30, Sáb 11:00
   const AI_TYPES = [...Array(5).fill('alta'), ...Array(11).fill('visita'), ...Array(3).fill('agua'), ...Array(3).fill('gas'), ...Array(3).fill('luz'), ...Array(2).fill('desgaste')];
@@ -463,7 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#apptWhen').textContent = `${ev.day} ${ev.hour}`;
     $('#apptProp').textContent = ev.place;
     $('#apptAgent').textContent = ev.agent;
-    $('#apptOrigin').textContent = ev.ia ? `Propzen · ${TYPES[ev.type].label}` : 'Agendada a mano por el corredor';
+    $('#apptOrigin').textContent = ev.ia ? `Propzen · ${TYPES[ev.type].label}` : 'Agendada a mano';
     clearTimeout(modalTimer);
     modal.hidden = false;
     requestAnimationFrame(() => requestAnimationFrame(() => modal.classList.add('is-open')));
@@ -498,7 +509,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const waLink = (text) => `https://wa.me/${waNum}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
   const chWsp = $('#chWsp');
   if (waNum && chWsp) {
-    chWsp.href = waLink('Hola, quiero saber cómo Propzen puede ayudar a mi corredora.');
+    chWsp.href = waLink('Hola, quiero saber cómo Propzen puede ayudar a mi negocio.');
     chWsp.target = '_blank';
     chWsp.rel = 'noopener';
   }
@@ -530,9 +541,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const CHECKS = {
     nombre: (v) => (v ? '' : 'Cuéntanos tu nombre'),
-    empresa: (v) => (v ? '' : '¿Cómo se llama tu corredora?'),
+    empresa: (v) => (v ? '' : '¿Cómo se llama tu negocio?'),
     telefono: (v) => (normTel(v) ? '' : 'Revisa tu WhatsApp, debe ser un número chileno'),
-    email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Revisa tu correo, debe ser del tipo nombre@corredora.cl'),
+    email: (v) => (!v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Revisa tu correo, debe ser del tipo nombre@negocio.cl'),
     acepto: (v, field) => (field.checked ? '' : 'Debes aceptar la política de privacidad'),
   };
 
@@ -603,8 +614,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Va también el campo trampa (vacío): el Apps Script lo revisa por su cuenta
     const data = Object.fromEntries(new FormData(leadForm));
-    // El servicio va también junto al nombre del negocio: así llega en el correo y la planilla sin cambiar el Apps Script
-    if (servicio) { data.servicio = servicio; data.empresa = `${data.empresa.slice(0, 60)} (interesa: ${servicio})`; }
+    // Rubro y servicio viajan junto al nombre del negocio: así llegan en el correo y la planilla sin cambiar el Apps Script,
+    // y no se envían campos que el script no conoce. El nombre se recorta para no pasar de 120 caracteres
+    const extra = [data.rubro, servicio && `interesa: ${servicio}`].filter(Boolean).join(', ');
+    delete data.rubro;
+    if (extra) data.empresa = `${data.empresa.slice(0, 117 - extra.length)} (${extra})`;
     data.telefono = normTel(data.telefono);   // siempre "+569XXXXXXXX", el formato que exige el Apps Script
     data.acepto = leadForm.elements.acepto.checked;   // la casilla trae el valor "sí": llega como true
     // Evidencia del consentimiento: casilla obligatoria (sin ella la validación no deja enviar), casilla de novedades,
@@ -1545,10 +1559,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isOn('h24')) {
       return { a: formal ? 'Gracias por escribir. Le responderemos mañana a partir de las 09:00.' : '¡Gracias por escribir! Te respondo mañana desde las 09:00.', meta: 'Fuera de horario · 23:48', hot: false };
     }
-    const hi = formal ? 'Buenas noches. Sí, el departamento sigue disponible.' : '¡Hola! Sí, el depa sigue disponible.';
+    const hi = formal ? 'Buenas noches. Sí, tenemos horas disponibles.' : '¡Hola! Sí, tenemos horas disponibles.';
     const ask = isOn('pie')
-      ? (formal ? '¿Cuenta con pie o crédito hipotecario preaprobado?' : '¿Tienes pie o crédito preaprobado?')
-      : (formal ? '¿Le acomoda agendar una visita esta semana?' : '¿Te tinca visitarlo esta semana?');
+      ? (formal ? '¿Qué servicio necesita?' : '¿Qué servicio necesitas?')
+      : (formal ? '¿Le acomoda el jueves a las 16:30?' : '¿Te acomoda el jueves a las 16:30?');
     return { a: `${hi} ${ask}`, meta: 'Respondido en 2 s · 23:48', hot: isOn('hot') };
   };
 
