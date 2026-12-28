@@ -2319,6 +2319,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const isIg = (u) => /^https:\/\/(www\.)?instagram\.com\//.test(u || '');
   const el = (tag, cls, props) => Object.assign(document.createElement(tag), { className: cls }, props);
   const track = root.querySelector('.redes__track');
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clips = [];
 
   reels.forEach((r) => {
     const titulo = r.titulo || 'Reel de Propzen';
@@ -2327,6 +2329,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (r.video) { face.type = 'button'; face.setAttribute('aria-label', `Reproducir: ${titulo}`); }
     else if (isIg(r.enlace)) { face.href = r.enlace; face.target = '_blank'; face.rel = 'noopener'; face.setAttribute('aria-label', `Ver en Instagram: ${titulo}`); }
     face.append(el('img', 'reel__img', { loading: 'lazy', alt: '', width: 540, height: 960, src: r.portada }));
+    if (r.fragmento && smooth) {
+      const clip = el('video', 'reel__img reel__clip', { muted: true, playsInline: true, preload: 'none', src: r.fragmento, tabIndex: -1, ariaHidden: 'true' });
+      clip.addEventListener('playing', () => clip.classList.add('is-on'));
+      clip.addEventListener('ended', () => clip.classList.remove('is-on'));
+      const play = () => { if (clip.paused) { clip.currentTime = 0; clip.play().catch(() => {}); } };
+      face.append(clip);
+      face.addEventListener('mouseenter', play);
+      face.addEventListener('focus', play);
+      clips.push([clip, play]);
+    }
     if (r.video || isIg(r.enlace)) face.append(el('span', 'reel__play', { ariaHidden: 'true' }));
     li.append(face);
     const cap = el('div', 'reel__cap');
@@ -2353,7 +2365,6 @@ document.addEventListener('DOMContentLoaded', () => {
     arrows[1].disabled = track.scrollLeft > max - 4;
     arrows.forEach((a) => { a.hidden = max < 4; });
   };
-  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   arrows.forEach((a) => a.addEventListener('click', () => {
     const step = track.firstElementChild.offsetWidth + 20;
     const n = Math.max(1, Math.floor(track.clientWidth / step));
@@ -2363,4 +2374,15 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('resize', sync);
   root.hidden = false;
   sync();
+
+  // Cada fragmento se ve una vez al entrar en pantalla (y de nuevo al pasar el mouse); fuera de ella se detiene
+  if (clips.length && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      const [clip, play] = clips.find(([c]) => c === e.target);
+      if (e.intersectionRatio < 0.6) { clip.pause(); clip.classList.remove('is-on'); return; }
+      if (!seen.has(clip)) { seen.add(clip); play(); }
+    }), { threshold: [0, 0.6] });
+    clips.forEach(([clip]) => io.observe(clip));
+  }
 });

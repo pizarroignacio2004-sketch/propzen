@@ -2054,9 +2054,11 @@ a.ch[href]:hover, a.ch[href]:focus-visible { transform: translateY(-2px); border
 .reel { flex: 0 0 calc((100% - 60px) / 4); overflow: hidden; border: 1px solid var(--linea); border-radius: 20px; background: var(--papel); box-shadow: 0 14px 24px -20px rgba(43, 36, 31, .6); scroll-snap-align: start; }
 .reel__face { position: relative; display: block; width: 100%; padding: 0; border: 0; background: var(--pizarra); cursor: pointer; }
 .reel__img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; background: var(--pizarra); }
-.reel__play { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #FFC400; transform: translate(-50%, -50%); transition: transform .25s var(--ease); }
+.reel__clip { position: absolute; inset: 0; height: 100%; opacity: 0; transition: opacity .3s ease; }
+.reel__clip.is-on { opacity: 1; }
+.reel__play { position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #FFC400; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); transition: transform .25s var(--ease); }
 .reel__play::before { content: ""; margin-left: 4px; border-block: 10px solid transparent; border-left: 16px solid var(--pizarra); }
-.reel__face:hover .reel__play { transform: translate(-50%, -50%) scale(1.08); }
+.reel__face:hover .reel__play { transform: scale(1.08); }
 .reel__cap { padding: 16px 18px 18px; }
 .reel__title { margin: 0; color: var(--pizarra); font-weight: 700; line-height: 1.3; }
 .reel__link { display: inline-block; padding-top: 8px; color: var(--texto-2); font-size: .9rem; font-weight: 600; }
