@@ -90,7 +90,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // Navegación entre secciones: scroll de 700 ms + animación de "llegada"
   const nav = $('.nav');
   const arrive = (el) => {
-    if (el.tagName !== 'SECTION') return;
+    // Las secciones con entrada propia (.ent) no suman el parpadeo de llegada: serían dos animaciones a la vez
+    if (el.tagName !== 'SECTION' || el.matches('#servicios, #consultoria, #software, #trabajos, #redes')) return;
     el.classList.remove('section-arrive');
     void el.offsetWidth; // reinicia la animación si se repite en la misma sección
     el.classList.add('section-arrive');
@@ -2311,9 +2312,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabs = [...root.querySelectorAll('.srv__tab')];
   const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
   const show = (n, focus) => {
+    if (tabs[n].getAttribute('aria-selected') === 'true') { if (focus) tabs[n].focus({ preventScroll: true }); return; }
     tabs.forEach((t, i) => {
       t.setAttribute('aria-selected', String(i === n));
       t.tabIndex = i === n ? 0 : -1;
+      panels[i].classList.toggle('is-switch', i === n && !panels[i].classList.contains('is-active'));
       panels[i].classList.toggle('is-active', i === n);
     });
     const list = tabs[n].parentElement;
@@ -2409,49 +2412,40 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // ===== Movimiento de las secciones nuevas: servicios, consultoría, software, trabajos y redes =====
-// Mismo criterio que #web: cada grupo se prepara oculto cuando asoma y entra escalonado una sola vez. .is-in activa además
-// las animaciones de los dibujos (CSS). Con movimiento reducido no se anima nada.
-window.addEventListener('load', () => {
-  if (!('IntersectionObserver' in window) || !Element.prototype.animate) return;
+// Los elementos parten ocultos desde que carga la página (.ent) y entran UNA sola vez al aparecer (.ent-in): nunca se ven,
+// se esconden y vuelven a entrar. Al terminar se quitan las clases y cada elemento recupera sus propias transiciones.
+document.addEventListener('DOMContentLoaded', () => {
+  if (!('IntersectionObserver' in window)) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const EASE = 'cubic-bezier(.22, 1, .36, 1)';
-  // [contenedor, elementos que entran, desde dónde, ms entre uno y otro]
+  // [contenedor, elementos, desplazamiento inicial, ms entre uno y otro, ¿entran todos juntos con el contenedor?]
   const GROUPS = [
-    ['.srv__tabs', '.srv__tab', 'translateY(22px) scale(.96)', 80],
-    ['#servicios .wrap', '.srv__panel.is-active', 'translateY(40px)', 0],
-    ['.cons__panel', '.cons__vision > *', 'translateX(-28px)', 90],
-    ['.cons__steps', 'li', 'translateX(34px)', 170],
-    ['.cons__uses', 'li', 'translateY(26px)', 90],
-    ['.softs__grid', '.soft', 'translateY(48px) scale(.97)', 160],
-    ['.trabs__grid', '.trab', 'translateY(44px) rotate(1.2deg)', 130],
-    ['.redes__track', '.reel', 'translateX(90px)', 110],
+    ['.srv__tabs', '.srv__tab', '0, 22px', 70, true],
+    ['.cons__panel', '.cons__vision > *', '-24px, 0', 80, false],
+    ['.cons__steps', 'li', '28px, 0', 130, false],
+    ['.cons__uses', 'li', '0, 24px', 80, false],
+    ['.softs__grid', '.soft', '0, 36px', 130, false],
+    ['.trabs__grid', '.trab', '0, 36px', 110, false],
+    ['.redes__track', '.reel', '60px, 0', 90, true],
   ];
-  GROUPS.forEach(([box, items, from, gap]) => {
+  const enter = (el, delay) => {
+    if (!el.classList.contains('ent') || el.classList.contains('ent-in')) return;
+    el.style.transitionDelay = `${delay}ms`;
+    el.classList.add('ent-in', 'is-in');
+    setTimeout(() => { el.classList.remove('ent', 'ent-in'); el.style.transitionDelay = ''; el.style.removeProperty('--ent'); }, delay + 750);
+  };
+  GROUPS.forEach(([box, items, from, gap, together]) => {
     const root = document.querySelector(box);
     if (!root) return;
-    let anims = null;
-    const prime = () => {
-      anims = [...root.querySelectorAll(items)].map((el, i) => el.animate(
-        [{ opacity: 0, transform: from }, { opacity: 1, transform: 'none' }],
-        { duration: 750, delay: i * gap, easing: EASE, fill: 'backwards' },
-      ));
-      anims.forEach((a) => a.pause());
-    };
-    const play = () => {
-      if (!anims) prime();
-      anims.forEach((a) => a.play());
-      root.classList.add('is-in');
-      io.disconnect();
-      root.removeEventListener('focusin', play);
-    };
+    const els = [...root.querySelectorAll(items)];
+    els.forEach((el) => { el.style.setProperty('--ent', `translate(${from})`); el.classList.add('ent'); });
     const io = new IntersectionObserver((entries) => {
-      const e = entries[entries.length - 1];
-      if (!e.isIntersecting) return;
-      if (!anims) prime();
-      // En celular los grupos son más altos que la pantalla: basta con que asomen 120 px
-      if (e.intersectionRatio >= 0.2 || e.intersectionRect.height >= 120) play();
-    }, { threshold: [0, 0.05, 0.1, 0.2] });
-    io.observe(root);
-    root.addEventListener('focusin', play);   // con el teclado, nada queda oculto
+      const now = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+      if (!now.length) return;
+      const list = together ? els : now;
+      list.forEach((el, k) => { enter(el, Math.min(k, 5) * gap); if (!together) io.unobserve(el); });
+      if (together) io.disconnect();
+    }, { rootMargin: '0px 0px -6% 0px' });
+    (together ? [root] : els).forEach((el) => io.observe(el));
+    root.addEventListener('focusin', () => els.forEach((el) => enter(el, 0)));   // con el teclado, nada queda oculto
   });
 });
