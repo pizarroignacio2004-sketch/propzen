@@ -2083,3 +2083,36 @@ a.ch[href]:hover, a.ch[href]:focus-visible { transform: translateY(-2px); border
   .js .srv__panel.is-active { animation: none; }
   .srv__tab, .reel__play { transition: none; }
 }
+
+/* ===== Encabezado: lista de servicios ===== */
+.nav__group { position: relative; display: flex; align-items: center; }
+.nav__more { display: grid; place-items: center; width: 28px; height: 44px; margin-right: -8px; padding: 0; border: 0; background: none; color: var(--grafito); cursor: pointer; }
+.nav__more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s ease; }
+.nav__more:focus-visible { outline: 3px solid var(--pizarra); border-radius: 6px; }
+@media (min-width: 1024px) {
+  .nav__sub {
+    position: absolute; top: 100%; left: -20px; display: grid; min-width: 240px; padding: 8px;
+    border: 1px solid var(--linea); border-radius: 14px; background: var(--papel); box-shadow: 0 24px 44px -20px rgba(43, 36, 31, .55);
+    opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s ease, transform .18s ease, visibility 0s linear .18s;
+  }
+  .nav__group.is-open .nav__sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .nav__group.is-open .nav__more svg { transform: rotate(180deg); }
+  .nav__menu .nav__sub a:not(.btn) { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--pizarra); font-weight: 600; }
+  .nav__menu .nav__sub a:not(.btn)::after { display: none; }
+  .nav__menu .nav__sub a:hover, .nav__menu .nav__sub a:focus-visible { background: var(--yeso); }
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .nav__group:hover:not(.is-done) .nav__sub { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .nav__group:hover:not(.is-done) .nav__more svg { transform: rotate(180deg); }
+}
+.nav__sub a::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--m); }
+@media (min-width: 1024px) and (max-width: 1199px) { .nav__menu { gap: 16px; } }
+@media (max-width: 1023px) {
+  .nav__inner > .nav__menu { justify-self: stretch; }   /* el menú ocupa todo el ancho de la pantalla */
+  .nav__menu { max-height: calc(100vh - 68px); max-height: calc(100dvh - 68px); overflow-y: auto; overscroll-behavior: contain; }
+  .nav__group { display: block; }
+  .nav__group > a { display: block; }
+  .nav__more { display: none; }
+  .nav__sub { display: grid; padding-left: 16px; }
+  .nav__menu .nav__sub a:not(.btn) { display: flex; align-items: center; gap: 12px; }
+}

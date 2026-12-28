@@ -26,6 +26,23 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('a', menu).forEach((a) => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
 
+  // Lista de servicios del encabezado: se abre con la flecha (o al pasar el mouse, por CSS) y se cierra al elegir, al hacer clic fuera o con Escape
+  const group = document.querySelector('.nav__group');
+  const more = group.querySelector('.nav__more');
+  const setSub = (open) => { group.classList.toggle('is-open', open); more.setAttribute('aria-expanded', String(open)); };
+  more.addEventListener('click', () => setSub(!group.classList.contains('is-open')));
+  group.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => {
+    setSub(false);
+    group.classList.add('is-done');   // evita que quede abierta con el mouse encima
+  }));
+  group.addEventListener('mouseleave', () => group.classList.remove('is-done'));
+  document.addEventListener('click', (e) => { if (!group.contains(e.target)) setSub(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !group.classList.contains('is-open')) return;
+    setSub(false);
+    more.focus();
+  });
+
   // Ejecuta fn una sola vez cuando el elemento entra en pantalla
   const whenVisible = (el, fn, threshold = 0.3) => {
     if (!el) return;
@@ -79,8 +96,12 @@ document.addEventListener('DOMContentLoaded', () => {
     el.classList.add('section-arrive');
     el.addEventListener('animationend', () => el.classList.remove('section-arrive'), { once: true });
   };
-  const scrollToSection = (target) => {
-    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - nav.offsetHeight);
+  const scrollToSection = (dest) => {
+    // Un enlace a un servicio (#servicio-…) abre su pestaña y lleva a la fila de pestañas
+    const tab = dest.matches('.srv__panel') ? document.getElementById(dest.getAttribute('aria-labelledby')) : null;
+    if (tab) tab.click();
+    const target = tab ? tab.parentElement : dest;
+    const y = Math.max(0, target.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - (tab ? 20 : 0));
     animateScroll(window, y, 700, sectionEase);
     setTimeout(() => arrive(target), reducedMotion ? 0 : 700);
     if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
