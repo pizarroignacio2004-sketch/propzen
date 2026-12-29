@@ -10,8 +10,12 @@
 window.PROPZEN_REDES = {
   instagram: 'https://www.instagram.com/propzen.cl/',
   reels: [
-    { titulo: 'La construcción ya fue difícil. Que vender no lo sea', portada: 'assets/reels/reel-1.jpg', enlace: 'https://www.instagram.com/reel/DeNZTsQJ9J1/' },
-    { titulo: 'Sube las fotos y Propzen arma la publicidad', portada: 'assets/reels/reel-2.jpg', enlace: 'https://www.instagram.com/reel/DeM0lWWhVXp/' },
+    { titulo: 'Terapia de objetos: el celular, la calculadora y el cuaderno de fiados se desahogan', portada: 'assets/reels/terapia-de-objetos.jpg', enlace: 'https://www.instagram.com/reel/DhiG-cmhx46/' },
+    { titulo: 'Está perfecto, solo una última cosita', portada: 'assets/reels/una-ultima-cosita.jpg', enlace: 'https://www.instagram.com/reel/DhiFSBgNjuS/' },
+    { titulo: 'Son las 3 de la mañana y llega un mensaje: ¿está abierto?', portada: 'assets/reels/tres-de-la-manana.jpg', enlace: 'https://www.instagram.com/reel/Dhg5LzkBDcc/' },
+    { titulo: 'Don Visto: 43 días preguntando el precio', portada: 'assets/reels/don-visto.jpg', enlace: 'https://www.instagram.com/reel/DhgzmxVhgPC/' },
+    { titulo: '5 tipos de clientes que todos tenemos', portada: 'assets/reels/cinco-tipos-de-clientes.jpg', enlace: 'https://www.instagram.com/reel/DhglIv0oBYR/' },
+    { titulo: 'Tu WhatsApp un lunes: 239 mensajes sin leer', portada: 'assets/reels/tu-whatsapp-un-lunes.jpg', enlace: 'https://www.instagram.com/reel/Dhf-tfrMoMi/' },
     { titulo: 'Vendes casas, pero no estás en la tuya', portada: 'assets/reels/reel-3.jpg', enlace: 'https://www.instagram.com/reel/DeMu1Jztejn/' },
     { titulo: 'Propzen responde y tú vuelves a la mesa', portada: 'assets/reels/reel-4.jpg', enlace: 'https://www.instagram.com/reel/DeMtPYYgrEh/' },
     { titulo: 'Tu trabajo no tiene por qué quitarte la cena', portada: 'assets/reels/reel-5.jpg', enlace: 'https://www.instagram.com/reel/DeMprmRhl4z/' },
